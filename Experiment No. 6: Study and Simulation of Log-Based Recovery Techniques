@@ -1,0 +1,55 @@
+//Step 1: Create Database and Table
+CREATE DATABASE recoverydb;
+USE recoverydb;
+
+CREATE TABLE Account (
+    accno INT PRIMARY KEY,
+    balance INT
+) ENGINE=InnoDB;
+//Step 2: Insert Initial Data
+INSERT INTO Account VALUES
+(1, 10000),
+(2, 15000);
+//Step 3: Create Transaction Log Table
+CREATE TABLE Transaction_Log (
+    logid INT AUTO_INCREMENT PRIMARY KEY,
+    transaction_id INT,
+    operation VARCHAR(30),
+    account_no INT,
+    old_value INT,
+    new_value INT
+);
+//Step 4: Perform Transaction and Record Log
+START TRANSACTION;
+
+INSERT INTO Transaction_Log
+(transaction_id, operation, account_no,
+ old_value, new_value)
+VALUES (101, 'START', 1, NULL, NULL);
+
+UPDATE Account
+SET balance = 9000
+WHERE accno = 1;
+
+INSERT INTO Transaction_Log
+(transaction_id, operation, account_no,
+ old_value, new_value)
+VALUES (101, 'UPDATE', 1, 10000, 9000);
+
+COMMIT;
+
+INSERT INTO Transaction_Log
+(transaction_id, operation, account_no,
+ old_value, new_value)
+VALUES (101, 'COMMIT', 1, NULL, NULL);
+//Step 5: Display Log Records
+SELECT * FROM Transaction_Log;
+//Step 6: Demonstrate Recovery Using Old Value
+For a transaction that must be undone:
+START TRANSACTION;
+
+UPDATE Account
+SET balance = 10000
+WHERE accno = 1;
+
+COMMIT;
