@@ -1,0 +1,64 @@
+//Step 1: Create Database
+CREATE DATABASE employeedb;
+USE employeedb;
+//Step 2: Create Employee Table
+CREATE TABLE Employee (
+    empid INT PRIMARY KEY,
+    name VARCHAR(50),
+    deptid INT,
+    salary DECIMAL(10,2)
+);
+//Step 3: Create Department Table
+CREATE TABLE Department (
+    deptid INT PRIMARY KEY,
+    deptname VARCHAR(50),
+    location VARCHAR(50)
+);
+//Step 4: Insert Records
+INSERT INTO Employee VALUES
+(1, 'Amit', 10, 50000),
+(2, 'Neha', 20, 60000),
+(3, 'Rahul', 10, 45000),
+(4, 'Priya', 30, 70000),
+(5, 'Sneha', 20, 55000);
+
+INSERT INTO Department VALUES
+(10, 'IT', 'Pune'),
+(20, 'HR', 'Mumbai'),
+(30, 'Finance', 'Nagpur');
+//Step 5: Execute SQL Query
+SELECT E.name, D.deptname
+FROM Employee E
+JOIN Department D
+ON E.deptid = D.deptid
+WHERE E.salary > 50000;
+Relational Algebra Expression:
+π name, deptname (σ salary > 50000 (Employee ⋈ Employee.deptid = Department.deptid Department))
+//Step 6: Apply Selection and Projection Push-Down
+Optimized expression:
+π name, deptname
+(
+(π name, deptid (σ salary > 50000 (Employee)))
+⋈
+(π deptid, deptname (Department))
+)
+//Step 7: Create Materialized-View-Like Table
+CREATE TABLE Employee_Dept_View AS
+SELECT E.empid, E.name, E.deptid,
+       E.salary, D.deptname
+FROM Employee E
+JOIN Department D
+ON E.deptid = D.deptid;
+//Step 8: Query Using the Stored Result
+SELECT name, deptname
+FROM Employee_Dept_View
+WHERE salary > 50000;
+//Step 9: Refresh the Stored Result
+TRUNCATE TABLE Employee_Dept_View;
+
+INSERT INTO Employee_Dept_View
+SELECT E.empid, E.name, E.deptid,
+       E.salary, D.deptname
+FROM Employee E
+JOIN Department D
+ON E.deptid = D.deptid;
