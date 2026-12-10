@@ -1,0 +1,54 @@
+//Step 1: Create Two Databases
+CREATE DATABASE site1db;
+CREATE DATABASE site2db;
+//Step 2: Create Tables in Site 1
+USE site1db;
+
+CREATE TABLE Student (
+    studentid INT PRIMARY KEY,
+    name VARCHAR(50),
+    course VARCHAR(50),
+    city VARCHAR(30)
+);
+//Step 3: Insert Records in Site 1
+INSERT INTO Student VALUES
+(1, 'Amit', 'Computer', 'Pune'),
+(2, 'Neha', 'IT', 'Mumbai'),
+(3, 'Rahul', 'Computer', 'Pune');
+//Step 4: Create Table in Site 2
+USE site2db;
+
+CREATE TABLE Student (
+    studentid INT PRIMARY KEY,
+    name VARCHAR(50),
+    course VARCHAR(50),
+    city VARCHAR(30));
+//Step 5: Insert Records in Site 2
+INSERT INTO Student VALUES
+(4, 'Priya', 'IT', 'Nagpur'),
+(5, 'Sneha', 'Computer', 'Nashik'),
+(6, 'Rohit', 'IT', 'Mumbai');
+//Step 6: Demonstrate Horizontal Fragmentation
+Site 1 contains students from Pune and Mumbai:
+SELECT * FROM site1db.Student;
+Site 2 contains students from Nagpur and Nashik:
+SELECT * FROM site2db.Student;
+//Step 7: Reconstruct the Global Table
+SELECT * FROM site1db.Student
+UNION ALL
+SELECT * FROM site2db.Student;
+//Step 8: Demonstrate Vertical Fragmentation
+USE site1db;
+
+CREATE TABLE Student_Info AS
+SELECT studentid, name
+FROM Student;
+
+CREATE TABLE Student_Course AS
+SELECT studentid, course, city
+FROM Student;
+The original table can be reconstructed using:
+SELECT i.studentid, i.name, c.course, c.city
+FROM Student_Info i
+JOIN Student_Course c
+ON i.studentid = c.studentid;
